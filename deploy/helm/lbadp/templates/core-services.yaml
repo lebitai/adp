@@ -19,6 +19,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: lbadp-shared-config
+            - secretRef:
+                name: lbadp-shared-secret
           ports:
             - containerPort: {{ .Values.services.controlPlaneApi.port }}
 ---
@@ -97,6 +99,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: lbadp-shared-config
+            - secretRef:
+                name: lbadp-shared-secret
           ports:
             - containerPort: {{ .Values.services.runtimeApi.port }}
 ---
@@ -208,6 +212,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: lbadp-shared-config
+            - secretRef:
+                name: lbadp-shared-secret
           ports:
             - containerPort: {{ .Values.services.eventDispatcher.port }}
 ---

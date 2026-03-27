@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lbadp-core
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/lebitai/agent.git
+    targetRevision: main
+    path: deploy/helm/lbadp
+    helm:
+      releaseName: lbadp-core
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lbadp-k8s-control-plane
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

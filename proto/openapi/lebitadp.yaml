@@ -5,6 +5,85 @@ info:
 servers:
   - url: http://localhost:8080
 paths:
+  /api/v1/support/session:
+    post:
+      summary: Create or get support session
+      operationId: createOrGetSupportSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportSessionRequest"
+      responses:
+        "200":
+          description: Existing session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportSessionResponse"
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportSessionResponse"
+  /api/v1/support/session/{session_id}/history:
+    get:
+      summary: Get support session history
+      operationId: getSupportHistory
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Support history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportHistoryResponse"
+  /api/v1/support/chat/stream:
+    post:
+      summary: Stream support chat with SSE
+      operationId: streamSupportChat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportChatRequest"
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /api/v1/support/session/{session_id}/close:
+    post:
+      summary: Close support session
+      operationId: closeSupportSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Closed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id:
+                    type: string
+                  status:
+                    type: string
   /v1/apps:
     post:
       summary: Create app
@@ -112,6 +191,67 @@ components:
           type: string
         slug:
           type: string
+    SupportSessionRequest:
+      type: object
+      required: [user_ref, trace_id, channel]
+      properties:
+        user_ref:
+          type: string
+        trace_id:
+          type: string
+        channel:
+          type: string
+    SupportSessionResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+        app_id:
+          type: string
+        assistant_id:
+          type: string
+    SupportChatRequest:
+      type: object
+      required: [session_id, message, trace_id]
+      properties:
+        session_id:
+          type: string
+        message:
+          type: string
+        trace_id:
+          type: string
+    SupportHistoryMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+        type:
+          type: string
+        text:
+          type: string
+        message:
+          type: string
+        choices:
+          type: array
+          items:
+            type: string
+        widget_payload:
+          type: object
+        reason:
+          type: string
+        retryable:
+          type: boolean
+        created_at:
+          type: string
+    SupportHistoryResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupportHistoryMessage"
     Session:
       type: object
       properties:
@@ -188,4 +328,3 @@ components:
           type: string
         finished_at:
           type: string
-

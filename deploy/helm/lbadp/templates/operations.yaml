@@ -93,3 +93,39 @@ spec:
     - port: http
       path: /healthz
       interval: 30s
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: lbadp-tool-executor
+  namespace: lbadp-k8s-runtime
+spec:
+  scaleTargetRef:
+    name: lbadp-tool-executor
+  minReplicaCount: 2
+  maxReplicaCount: 10
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: cpu
+      metadata:
+        type: Utilization
+        value: "70"
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: lbadp-event-dispatcher
+  namespace: lbadp-k8s-runtime
+spec:
+  scaleTargetRef:
+    name: lbadp-event-dispatcher
+  minReplicaCount: 2
+  maxReplicaCount: 10
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: cpu
+      metadata:
+        type: Utilization
+        value: "70"
