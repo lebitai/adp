@@ -1,10 +1,19 @@
 global:
   domain: adp.lebit.xyz
   imageRegistry: ghcr.io/lebitai
+  argocd:
+    namespace: argocd
+    repoURL: https://github.com/lebitai/agent.git
+    targetRevision: main
   objectStore:
     driver: local
     endpoint: http://lbadp-object-store.lbadp-k8s-data.svc.cluster.local:9000
     bucket: lbadp
+  secrets:
+    objectStoreAccessKey: minio
+    objectStoreSecretKey: minio123
+    openaiApiKey: ""
+    openaiCompatibleApiKey: ""
 
 services:
   controlPlaneApi:
@@ -31,4 +40,3 @@ services:
     replicaCount: 2
     port: 8084
     image: lbadp-event-dispatcher:latest
-

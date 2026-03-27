@@ -167,10 +167,32 @@ create table if not exists tool_invocations (
 create table if not exists delivery_attempts (
   id text primary key,
   event_id text not null,
+  endpoint_id text,
+  delivery_id text,
+  idempotency_key text,
+  attempt_number integer not null default 1,
   endpoint_url text not null,
   status text not null,
   response_code integer,
+  response_body text,
+  error_message text,
   trace_id text not null,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists delivery_attempts_idempotency_idx
+  on delivery_attempts (idempotency_key, attempt_number);
+
+create table if not exists delivery_dead_letters (
+  id text primary key,
+  event_id text not null,
+  endpoint_id text,
+  endpoint_url text not null,
+  idempotency_key text not null,
+  final_status text not null,
+  last_error text,
+  trace_id text not null,
+  payload_json jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
 
