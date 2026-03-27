@@ -1,0 +1,227 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lbadp-control-plane-api
+  namespace: lbadp-k8s-control-plane
+spec:
+  replicas: {{ .Values.services.controlPlaneApi.replicaCount }}
+  selector:
+    matchLabels:
+      app: lbadp-control-plane-api
+  template:
+    metadata:
+      labels:
+        app: lbadp-control-plane-api
+    spec:
+      containers:
+        - name: lbadp-control-plane-api
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.services.controlPlaneApi.image }}"
+          envFrom:
+            - configMapRef:
+                name: lbadp-shared-config
+          ports:
+            - containerPort: {{ .Values.services.controlPlaneApi.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lbadp-control-plane-api
+  namespace: lbadp-k8s-control-plane
+  labels:
+    app: lbadp-control-plane-api
+spec:
+  selector:
+    app: lbadp-control-plane-api
+  ports:
+    - name: http
+      port: {{ .Values.services.controlPlaneApi.port }}
+      targetPort: {{ .Values.services.controlPlaneApi.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lbadp-console-web
+  namespace: lbadp-k8s-control-plane
+spec:
+  replicas: {{ .Values.services.consoleWeb.replicaCount }}
+  selector:
+    matchLabels:
+      app: lbadp-console-web
+  template:
+    metadata:
+      labels:
+        app: lbadp-console-web
+    spec:
+      containers:
+        - name: lbadp-console-web
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.services.consoleWeb.image }}"
+          env:
+            - name: VITE_CONTROL_PLANE_BASE_URL
+              value: "https://{{ .Values.global.domain }}"
+          ports:
+            - containerPort: {{ .Values.services.consoleWeb.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lbadp-console-web
+  namespace: lbadp-k8s-control-plane
+  labels:
+    app: lbadp-console-web
+spec:
+  selector:
+    app: lbadp-console-web
+  ports:
+    - name: http
+      port: {{ .Values.services.consoleWeb.port }}
+      targetPort: {{ .Values.services.consoleWeb.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lbadp-runtime-api
+  namespace: lbadp-k8s-runtime
+spec:
+  replicas: {{ .Values.services.runtimeApi.replicaCount }}
+  selector:
+    matchLabels:
+      app: lbadp-runtime-api
+  template:
+    metadata:
+      labels:
+        app: lbadp-runtime-api
+    spec:
+      containers:
+        - name: lbadp-runtime-api
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.services.runtimeApi.image }}"
+          envFrom:
+            - configMapRef:
+                name: lbadp-shared-config
+          ports:
+            - containerPort: {{ .Values.services.runtimeApi.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lbadp-runtime-api
+  namespace: lbadp-k8s-runtime
+  labels:
+    app: lbadp-runtime-api
+spec:
+  selector:
+    app: lbadp-runtime-api
+  ports:
+    - name: http
+      port: {{ .Values.services.runtimeApi.port }}
+      targetPort: {{ .Values.services.runtimeApi.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lbadp-model-gateway
+  namespace: lbadp-k8s-runtime
+spec:
+  replicas: {{ .Values.services.modelGateway.replicaCount }}
+  selector:
+    matchLabels:
+      app: lbadp-model-gateway
+  template:
+    metadata:
+      labels:
+        app: lbadp-model-gateway
+    spec:
+      containers:
+        - name: lbadp-model-gateway
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.services.modelGateway.image }}"
+          ports:
+            - containerPort: {{ .Values.services.modelGateway.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lbadp-model-gateway
+  namespace: lbadp-k8s-runtime
+  labels:
+    app: lbadp-model-gateway
+spec:
+  selector:
+    app: lbadp-model-gateway
+  ports:
+    - name: http
+      port: {{ .Values.services.modelGateway.port }}
+      targetPort: {{ .Values.services.modelGateway.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lbadp-tool-executor
+  namespace: lbadp-k8s-runtime
+spec:
+  replicas: {{ .Values.services.toolExecutor.replicaCount }}
+  selector:
+    matchLabels:
+      app: lbadp-tool-executor
+  template:
+    metadata:
+      labels:
+        app: lbadp-tool-executor
+    spec:
+      containers:
+        - name: lbadp-tool-executor
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.services.toolExecutor.image }}"
+          ports:
+            - containerPort: {{ .Values.services.toolExecutor.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lbadp-tool-executor
+  namespace: lbadp-k8s-runtime
+  labels:
+    app: lbadp-tool-executor
+spec:
+  selector:
+    app: lbadp-tool-executor
+  ports:
+    - name: http
+      port: {{ .Values.services.toolExecutor.port }}
+      targetPort: {{ .Values.services.toolExecutor.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lbadp-event-dispatcher
+  namespace: lbadp-k8s-runtime
+spec:
+  replicas: {{ .Values.services.eventDispatcher.replicaCount }}
+  selector:
+    matchLabels:
+      app: lbadp-event-dispatcher
+  template:
+    metadata:
+      labels:
+        app: lbadp-event-dispatcher
+    spec:
+      containers:
+        - name: lbadp-event-dispatcher
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.services.eventDispatcher.image }}"
+          envFrom:
+            - configMapRef:
+                name: lbadp-shared-config
+          ports:
+            - containerPort: {{ .Values.services.eventDispatcher.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lbadp-event-dispatcher
+  namespace: lbadp-k8s-runtime
+  labels:
+    app: lbadp-event-dispatcher
+spec:
+  selector:
+    app: lbadp-event-dispatcher
+  ports:
+    - name: http
+      port: {{ .Values.services.eventDispatcher.port }}
+      targetPort: {{ .Values.services.eventDispatcher.port }}

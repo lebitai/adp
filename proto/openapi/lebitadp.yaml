@@ -1,0 +1,191 @@
+openapi: 3.1.0
+info:
+  title: LebitADP API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/apps:
+    post:
+      summary: Create app
+      operationId: createApp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAppRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/App"
+  /v1/apps/{id}:
+    get:
+      summary: Get app
+      operationId: getApp
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: App
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/App"
+  /v1/sessions:
+    post:
+      summary: Create runtime session
+      operationId: createSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "201":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+  /v1/sessions/{id}/messages:
+    post:
+      summary: Append user message
+      operationId: appendMessage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppendMessageRequest"
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Run"
+components:
+  schemas:
+    App:
+      type: object
+      properties:
+        id:
+          type: string
+        tenant_id:
+          type: string
+        workspace_id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        default_assistant_id:
+          type: string
+        created_at:
+          type: string
+        updated_at:
+          type: string
+    CreateAppRequest:
+      type: object
+      required: [tenant_id, workspace_id, name, slug]
+      properties:
+        tenant_id:
+          type: string
+        workspace_id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        tenant:
+          type: string
+        app:
+          type: string
+        assistant:
+          type: string
+        user_ref:
+          type: string
+        session_ref:
+          type: string
+        channel:
+          type: string
+        trace_id:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+    CreateSessionRequest:
+      type: object
+      required: [tenant, app, assistant, user_ref, session_ref, channel, trace_id]
+      properties:
+        tenant:
+          type: string
+        app:
+          type: string
+        assistant:
+          type: string
+        user_ref:
+          type: string
+        session_ref:
+          type: string
+        channel:
+          type: string
+        trace_id:
+          type: string
+        context_json:
+          type: string
+    AppendMessageRequest:
+      type: object
+      required: [session_id, trace_id, message]
+      properties:
+        session_id:
+          type: string
+        trace_id:
+          type: string
+        message:
+          type: string
+        context_delta_json:
+          type: string
+    Run:
+      type: object
+      properties:
+        id:
+          type: string
+        session_id:
+          type: string
+        status:
+          type: string
+        trace_id:
+          type: string
+        current_step:
+          type: string
+        error_code:
+          type: string
+        error_message:
+          type: string
+        started_at:
+          type: string
+        finished_at:
+          type: string
+

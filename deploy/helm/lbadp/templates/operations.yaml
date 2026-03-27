@@ -1,0 +1,95 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lbadp-control-plane-api
+  namespace: lbadp-k8s-control-plane
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: lbadp-control-plane-api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lbadp-runtime-api
+  namespace: lbadp-k8s-runtime
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: lbadp-runtime-api
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: lbadp-control-plane-api
+  namespace: lbadp-k8s-control-plane
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: lbadp-control-plane-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: lbadp-runtime-api
+  namespace: lbadp-k8s-runtime
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: lbadp-runtime-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: lbadp-control-plane-api
+  namespace: lbadp-k8s-observability
+spec:
+  namespaceSelector:
+    matchNames:
+      - lbadp-k8s-control-plane
+  selector:
+    matchLabels:
+      app: lbadp-control-plane-api
+  endpoints:
+    - port: http
+      path: /healthz
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: lbadp-runtime-api
+  namespace: lbadp-k8s-observability
+spec:
+  namespaceSelector:
+    matchNames:
+      - lbadp-k8s-runtime
+  selector:
+    matchLabels:
+      app: lbadp-runtime-api
+  endpoints:
+    - port: http
+      path: /healthz
+      interval: 30s

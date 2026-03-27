@@ -1,0 +1,124 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lbadp-public-ingress
+  namespace: lbadp-k8s-control-plane
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - adp.lebit.xyz
+      secretName: lbadp-adp-lebit-xyz-tls
+  rules:
+    - host: adp.lebit.xyz
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-console-web
+                port:
+                  number: 80
+          - path: /v1/apps
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-control-plane-api
+                port:
+                  number: 8080
+          - path: /v1/assistants
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-control-plane-api
+                port:
+                  number: 8080
+          - path: /v1/tools
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-control-plane-api
+                port:
+                  number: 8080
+          - path: /v1/audit-logs
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-control-plane-api
+                port:
+                  number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lbadp-public-ingress
+  namespace: lbadp-k8s-runtime
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - adp.lebit.xyz
+      secretName: lbadp-adp-lebit-xyz-tls
+  rules:
+    - host: adp.lebit.xyz
+      http:
+        paths:
+          - path: /v1/runs
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-runtime-api
+                port:
+                  number: 8081
+          - path: /v1/sessions
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-runtime-api
+                port:
+                  number: 8081
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: lbadp-control-plane-api
+  namespace: lbadp-k8s-control-plane
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: lbadp-control-plane-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: lbadp-runtime-api
+  namespace: lbadp-k8s-runtime
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: lbadp-runtime-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

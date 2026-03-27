@@ -1,0 +1,9 @@
+{
+  "name": "lebitadp",
+  "private": true,
+  "packageManager": "pnpm@10.8.1",
+  "scripts": {
+    "build:console": "pnpm --filter lbadp-console-web build",
+    "dev:console": "pnpm --filter lbadp-console-web dev"
+  }
+}

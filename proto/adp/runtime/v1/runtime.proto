@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package lebitadp.runtime.v1;
+
+option go_package = "github.com/lebitai/agent/proto/adp/runtime/v1;runtimev1";
+
+message Session {
+  string id = 1;
+  string tenant = 2;
+  string app = 3;
+  string assistant = 4;
+  string user_ref = 5;
+  string session_ref = 6;
+  string channel = 7;
+  string trace_id = 8;
+  string status = 9;
+  string created_at = 10;
+}
+
+message Message {
+  string id = 1;
+  string session_id = 2;
+  string run_id = 3;
+  string role = 4;
+  string type = 5;
+  string text = 6;
+  string payload_json = 7;
+  string created_at = 8;
+}
+
+message Run {
+  string id = 1;
+  string session_id = 2;
+  string status = 3;
+  string trace_id = 4;
+  string current_step = 5;
+  string error_code = 6;
+  string error_message = 7;
+  string started_at = 8;
+  string finished_at = 9;
+}
+
+message CreateSessionRequest {
+  string tenant = 1;
+  string app = 2;
+  string assistant = 3;
+  string user_ref = 4;
+  string session_ref = 5;
+  string channel = 6;
+  string trace_id = 7;
+  string context_json = 8;
+}
+
+message AppendMessageRequest {
+  string session_id = 1;
+  string trace_id = 2;
+  string message = 3;
+  string context_delta_json = 4;
+}
+
+message GetRunRequest {
+  string run_id = 1;
+}
+
+message ListSessionMessagesRequest {
+  string session_id = 1;
+}
+
+message ListSessionMessagesResponse {
+  repeated Message messages = 1;
+}
+
+service RuntimeService {
+  rpc CreateSession(CreateSessionRequest) returns (Session);
+  rpc AppendMessage(AppendMessageRequest) returns (Run);
+  rpc GetRun(GetRunRequest) returns (Run);
+  rpc ListSessionMessages(ListSessionMessagesRequest) returns (ListSessionMessagesResponse);
+}
+
