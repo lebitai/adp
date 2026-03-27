@@ -1,0 +1,59 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lbadp-public-ingress
+  namespace: lbadp-k8s-control-plane
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - {{ .Values.global.domain }}
+      secretName: lbadp-adp-lebit-xyz-tls
+  rules:
+    - host: {{ .Values.global.domain }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-console-web
+                port:
+                  number: {{ .Values.services.consoleWeb.port }}
+          - path: /v1/apps
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-control-plane-api
+                port:
+                  number: {{ .Values.services.controlPlaneApi.port }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lbadp-public-ingress
+  namespace: lbadp-k8s-runtime
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - {{ .Values.global.domain }}
+      secretName: lbadp-adp-lebit-xyz-tls
+  rules:
+    - host: {{ .Values.global.domain }}
+      http:
+        paths:
+          - path: /v1/sessions
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-runtime-api
+                port:
+                  number: {{ .Values.services.runtimeApi.port }}
+          - path: /v1/runs
+            pathType: Prefix
+            backend:
+              service:
+                name: lbadp-runtime-api
+                port:
+                  number: {{ .Values.services.runtimeApi.port }}

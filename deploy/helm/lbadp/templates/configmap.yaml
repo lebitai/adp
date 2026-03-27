@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lbadp-shared-config
+  namespace: lbadp-k8s-control-plane
+data:
+  CONTROL_PLANE_BASE_URL: "https://{{ .Values.global.domain }}"
+  NATS_URL: "nats://lbadp-nats.lbadp-k8s-data.svc.cluster.local:4222"
+  REDIS_URL: "redis://lbadp-redis.lbadp-k8s-data.svc.cluster.local:6379"
+  CONTROL_PLANE_DATABASE_URL: "postgres://lebitadp:lebitadp@lbadp-postgres.lbadp-k8s-data.svc.cluster.local:5432/lebitadp"
+  RUNTIME_DATABASE_URL: "postgres://lebitadp:lebitadp@lbadp-postgres.lbadp-k8s-data.svc.cluster.local:5432/lebitadp"
+  LBADP_NATS_SUBJECT_RUN_EVENTS: "lbadp.run_events"
+  LBADP_OBJECT_STORE_DRIVER: "{{ .Values.global.objectStore.driver }}"
+  LBADP_OBJECT_STORE_ENDPOINT: "{{ .Values.global.objectStore.endpoint }}"
+  LBADP_OBJECT_STORE_BUCKET: "{{ .Values.global.objectStore.bucket }}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lbadp-shared-config
+  namespace: lbadp-k8s-runtime
+data:
+  CONTROL_PLANE_BASE_URL: "https://{{ .Values.global.domain }}"
+  NATS_URL: "nats://lbadp-nats.lbadp-k8s-data.svc.cluster.local:4222"
+  REDIS_URL: "redis://lbadp-redis.lbadp-k8s-data.svc.cluster.local:6379"
+  CONTROL_PLANE_DATABASE_URL: "postgres://lebitadp:lebitadp@lbadp-postgres.lbadp-k8s-data.svc.cluster.local:5432/lebitadp"
+  RUNTIME_DATABASE_URL: "postgres://lebitadp:lebitadp@lbadp-postgres.lbadp-k8s-data.svc.cluster.local:5432/lebitadp"
+  LBADP_NATS_SUBJECT_RUN_EVENTS: "lbadp.run_events"
+  LBADP_OBJECT_STORE_DRIVER: "{{ .Values.global.objectStore.driver }}"
+  LBADP_OBJECT_STORE_ENDPOINT: "{{ .Values.global.objectStore.endpoint }}"
+  LBADP_OBJECT_STORE_BUCKET: "{{ .Values.global.objectStore.bucket }}"

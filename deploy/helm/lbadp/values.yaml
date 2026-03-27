@@ -1,0 +1,34 @@
+global:
+  domain: adp.lebit.xyz
+  imageRegistry: ghcr.io/lebitai
+  objectStore:
+    driver: local
+    endpoint: http://lbadp-object-store.lbadp-k8s-data.svc.cluster.local:9000
+    bucket: lbadp
+
+services:
+  controlPlaneApi:
+    replicaCount: 2
+    port: 8080
+    image: lbadp-control-plane-api:latest
+  consoleWeb:
+    replicaCount: 2
+    port: 80
+    image: lbadp-console-web:latest
+  runtimeApi:
+    replicaCount: 2
+    port: 8081
+    image: lbadp-runtime-api:latest
+  modelGateway:
+    replicaCount: 2
+    port: 8082
+    image: lbadp-model-gateway:latest
+  toolExecutor:
+    replicaCount: 2
+    port: 8083
+    image: lbadp-tool-executor:latest
+  eventDispatcher:
+    replicaCount: 2
+    port: 8084
+    image: lbadp-event-dispatcher:latest
+

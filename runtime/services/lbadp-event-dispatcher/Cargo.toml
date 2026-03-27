@@ -1,0 +1,23 @@
+[package]
+name = "lbadp-event-dispatcher"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+adp-contracts = { path = "../../crates/adp-contracts" }
+async-nats.workspace = true
+axum.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+hex.workspace = true
+hmac.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true

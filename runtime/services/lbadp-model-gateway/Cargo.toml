@@ -1,0 +1,13 @@
+[package]
+name = "lbadp-model-gateway"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+adp-contracts = { path = "../../crates/adp-contracts" }
+axum.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
