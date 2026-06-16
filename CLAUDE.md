@@ -1,8 +1,61 @@
 # CLAUDE.md
 
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 本文件为 Claude Code（claude.ai/code）提供 lebitai/agent 仓库的协作规范。
 
 LEBITAI Agent 是自有品牌的智能体开发平台 + 运行时 + 前台交付层，核心链路自建。详细架构设计见 `docs/architecture/00-overview.md`
+
+---
+
+## 0. 系统架构速览
+
+**LebitADP** 是一套以 AI Agent 为核心的开发平台，由三层组成：
+
+| 层次 | 服务 | 语言 | 端口 | 职责 |
+|------|------|------|------|------|
+| 控制面 | `lbadp-control-plane-api` | Go | `:8080` | App/助手/工具/Webhook 管理 |
+| 控制台 | `lbadp-console-web` | TypeScript/React | Vite | 运营管理 UI |
+| 运行时 | `lbadp-runtime-api` | Rust/Axum | `:8081` | Session/Run/消息入口 |
+| 运行时 | `lbadp-model-gateway` | Rust/Axum | `:8082` | LLM Provider 归一化 |
+| 运行时 | `lbadp-tool-executor` | Rust/Axum | `:8083` | 工具调用网关 |
+| 运行时 | `lbadp-event-dispatcher` | Rust/Axum | `:8084` | Webhook 签名投递 |
+
+**核心请求链路**: 产品端 → runtime-api → model-gateway → tool-executor / event-dispatcher
+**基础设施**: PostgreSQL 16 (`:5432`) · NATS 2.10 JetStream (`:4222`) · Redis 7 · MinIO
+**合约定义**: `proto/` (Protobuf + OpenAPI) · 共享 Rust 类型: `runtime/crates/adp-contracts/`
+
+---
+
+## 0.1 常用命令
+
+### Go（控制面）
+```bash
+go test ./...                          # 所有 Go 测试
+go test ./internal/controlplane/...   # 单包测试
+golangci-lint run                      # lint（提交前必须通过）
+go run ./apps/lbadp-control-plane-api # 启动控制面
+```
+
+### Rust（运行时）
+```bash
+cargo test --manifest-path runtime/Cargo.toml              # 所有 Rust 测试
+cargo test --manifest-path runtime/Cargo.toml -p <crate>   # 单 crate 测试
+cargo clippy --manifest-path runtime/Cargo.toml -- -D warnings  # lint（提交前必须通过）
+cargo fmt --manifest-path runtime/Cargo.toml               # 格式化
+```
+
+### 前端（Console）
+```bash
+pnpm --filter lbadp-console-web dev    # 开发服务器
+pnpm --filter lbadp-console-web build  # 生产构建（含 TypeScript 类型检查）
+```
+
+### 本地联调
+```bash
+docker compose -f deploy/docker-compose.yml up -d  # 启动基础设施（PG/NATS/Redis/MinIO）
+bash scripts/local-e2e.sh                          # 完整端到端测试（启动全部服务并验证链路）
+```
 
 ---
 
